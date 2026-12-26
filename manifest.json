@@ -1,0 +1,13 @@
+{
+  "name": "अक्षर खोज – Hindi letter hunt",
+  "short_name": "अक्षर खोज",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffe9a8",
+  "theme_color": "#ff7a2f",
+  "icons": [
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

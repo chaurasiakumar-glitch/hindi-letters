@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akshar khoj</title>
+<meta name="claude:search" content="A Hindi letter hunt game for young children. A grid of Devanagari letter boxes sits on top and a list of Hindi letters with picture words sits below; the child finds each letter (or simple Hindi word) hidden in the grid by tapping it or sliding a finger across it. Letters are spoken aloud, like a varnamala or Hindi alphabet learning game.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="अक्षर खोज">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ff7a2f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe9a8,#2a1f4f);--sky:light-dark(#ff7a2f,#8a3b1c);--card:#fff;--ink:#2a1d14;--red:#d6336c;--green:#2fbf71}
+*{box-sizing:border-box;min-width:0}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:500 18px/1.35 "Baloo 2","Nirmala UI","Kohinoor Devanagari",system-ui,sans-serif;overflow-x:clip;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+header{background:var(--sky);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(30px,6.5vw,48px);line-height:1.1;font-weight:800;flex:1;text-shadow:0 3px 0 rgba(0,0,0,.18)}
+h1 small{display:block;font-size:.4em;font-weight:500;opacity:.92;text-shadow:none}
+.levels{display:flex;gap:8px;flex-wrap:wrap}
+.lv{appearance:none;border:3px solid #fff;background:transparent;color:#fff;font:700 19px/1.1 "Baloo 2",sans-serif;padding:6px 16px;border-radius:99px;cursor:pointer;min-height:48px}
+.lv small{display:block;font-size:12px;font-weight:500}
+.lv[aria-pressed=true]{background:#fff;color:var(--ink)}
+.lv:focus-visible,.btn:focus-visible,.word:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+main{max-width:720px;margin:0 auto;padding:16px 12px 32px;display:flex;flex-direction:column;gap:16px}
+.help{margin:0;text-align:center;font-size:19px;font-weight:600;color:light-dark(#2a1d14,#fff)}
+.board{background:var(--sky);padding:clamp(8px,2vw,14px);border-radius:24px;box-shadow:0 8px 0 rgba(0,0,0,.18);touch-action:none}
+.grid{display:grid;gap:clamp(4px,1.2vw,8px)}
+.cell{aspect-ratio:1;display:grid;place-items:center;background:var(--card);border-radius:12px;font:700 clamp(26px,7.5vw,52px)/1 "Baloo 2","Nirmala UI",sans-serif;color:var(--ink);cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.15);transition:transform .1s,background .1s;padding-top:.08em}
+.cell.sel{background:#ffe37a;transform:scale(.93)}
+.cell.bad{background:#ffc9c9;animation:shake .35s}
+.cell.f0{background:#ff8a80}.cell.f1{background:#8fe3b0}.cell.f2{background:#c7a6ff}.cell.f3{background:#ffb35c}.cell.f4{background:#7fd0ff}.cell.f5{background:#ff9fd2}
+.cell.hint{animation:blink 1s 3}
+.words{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.word{background:var(--card);border-radius:18px;padding:8px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 5px 0 rgba(0,0,0,.15);border:0;font:inherit;color:var(--ink);cursor:pointer;min-height:68px;text-align:start}
+.word .pic{font-size:36px;line-height:1}
+.word .txt{flex:1;display:flex;flex-direction:column}
+.word b{font:700 clamp(30px,7vw,40px)/1.1 "Baloo 2","Nirmala UI",sans-serif}
+.word .sub{font-size:16px;font-weight:600;opacity:.75;line-height:1.1}
+.word .tick{flex:none;width:34px;height:34px;border:4px solid var(--ink);border-radius:9px;display:grid;place-items:center}
+.word .tick svg{width:80%;opacity:0}
+.word.done{background:#c9f7dc}.word.done b{text-decoration:line-through 4px var(--green)}
+.word.done .tick{background:var(--green);border-color:var(--green)}.word.done .tick svg{opacity:1}
+.cheer{min-height:40px;text-align:center;font-size:26px;font-weight:700;margin:0;color:light-dark(#2a1d14,#fff)}
+.btn{appearance:none;border:0;background:var(--red);color:#fff;font:700 22px "Baloo 2",sans-serif;padding:12px 28px;border-radius:99px;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.2);min-height:56px}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn.alt{background:#fff;color:var(--ink)}
+.party{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.party i{position:absolute;top:-20px;width:14px;height:20px;border-radius:4px;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@keyframes blink{50%{background:#fff27a;transform:scale(1.08)}}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.side{display:flex;flex-direction:column;gap:16px}
+@media(min-width:700px){
+  main{max-width:1200px;padding:20px 24px 32px}
+  .help{font-size:24px}
+  .cell{font-size:clamp(34px,6vw,70px);border-radius:16px}
+  .words{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+  .word{min-height:84px;padding:10px 14px}.word .pic{font-size:46px}.word b{font-size:44px}.word .sub{font-size:19px}.word .tick{width:40px;height:40px}
+  .board{width:100%;max-width:max(420px,calc(100vh - 400px));margin-inline:auto}
+  .cheer{font-size:32px}.btn{font-size:26px;padding:14px 34px;min-height:64px}
+}
+@media(min-width:900px) and (orientation:landscape){
+  main{display:grid;grid-template-columns:minmax(0,min(calc(100vh - 150px),62%)) minmax(0,1fr);align-items:start;column-gap:28px}
+  .help{grid-column:1/-1}
+  .board{max-width:none}
+  .words{grid-template-columns:minmax(0,1fr)}
+  .word{min-height:76px}
+  .side .row{justify-content:flex-start}
+}
+@media (prefers-reduced-motion:reduce){.cell{transition:none}.cell.hint,.cell.bad{animation:none;outline:4px solid var(--red)}.party{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>अक्षर खोज<small>Hindi letter hunt</small></h1>
+  <div class="levels" role="group" aria-label="Level">
+    <button class="lv" data-l="0" aria-pressed="true">स्वर<small>vowels</small></button>
+    <button class="lv" data-l="1" aria-pressed="false">व्यंजन<small>consonants</small></button>
+    <button class="lv" data-l="2" aria-pressed="false">शब्द<small>words</small></button>
+  </div>
+</header>
+<main>
+  <p class="help" id="help"></p>
+  <div class="board" id="board"><div class="grid" id="grid"></div></div>
+  <div class="side">
+    <p class="cheer" id="cheer" aria-live="polite"></p>
+    <div class="words" id="words"></div>
+    <div class="row">
+      <button class="btn alt" id="hint">मदद · Help</button>
+      <button class="btn" id="new">नया खेल · New</button>
+    </div>
+  </div>
+</main>
+<div class="party" id="party"></div>
+<script>
+{
+// Each entry: [what to find, picture, small line under it]
+const SWAR=[["अ","🍍","अनानास"],["आ","🥭","आम"],["इ","🚂","इंजन"],["ई","🧱","ईंट"],["उ","🦉","उल्लू"],["ऊ","🧶","ऊन"],["ऋ","🧘","ऋषि"],["ए","1️⃣","एक"],["ऐ","👓","ऐनक"],["ओ","🌨️","ओला"],["औ","👩","औरत"],["अं","🍇","अंगूर"]];
+const VYANJAN=[["क","🕊️","कबूतर"],["ख","🐇","खरगोश"],["ग","🪴","गमला"],["घ","⌚","घड़ी"],["च","🥄","चम्मच"],["छ","☂️","छतरी"],["ज","🚢","जहाज़"],["झ","🚩","झंडा"],["ट","🍅","टमाटर"],["ठ","🛒","ठेला"],["ड","🥁","डमरू"],["ढ","🪘","ढोल"],["त","🍉","तरबूज़"],["थ","👜","थैला"],["द","🚪","दरवाज़ा"],["ध","🏹","धनुष"],["न","🚰","नल"],["प","🪁","पतंग"],["फ","🌸","फूल"],["ब","🦆","बतख"],["भ","🐻","भालू"],["म","🐟","मछली"],["य","🪀","यो-यो"],["र","🪢","रस्सी"],["ल","🏮","लालटेन"],["व","🌳","वन"],["श","🦁","शेर"],["ष","⬢","षट्कोण"],["स","🍎","सेब"],["ह","🐘","हाथी"]];
+// Words with no vowel signs, so every box holds one plain letter.
+const SHABD=[["घर","🏠","house"],["जल","💧","water"],["नल","🚰","tap"],["फल","🍎","fruit"],["बस","🚌","bus"],["कप","☕","cup"],["पर","🪶","feather"],["मटर","🫛","peas"],["कमल","🪷","lotus"],["बतख","🦆","duck"],["कलम","🖊️","pen"],["महल","🏰","palace"],["नमक","🧂","salt"],["शहद","🍯","honey"],["मगर","🐊","crocodile"],["अजगर","🐍","python"]];
+const BANK=[SWAR,VYANJAN,SHABD];
+const LV=[{n:4,k:3},{n:5,k:4},{n:6,k:4}];
+const HELP=["Tap the letters below in the boxes! · अक्षर ढूँढो!","Tap the letters below in the boxes! · अक्षर ढूँढो!","Slide your finger over the letters to find each word! · शब्द ढूँढो!"];
+const CHEERS=["शाबाश!","बहुत बढ़िया!","वाह!","कमाल!","सही!"];
+const CONS=VYANJAN.map(x=>x[0]);
+const $=i=>document.getElementById(i);
+let s,ac,start=null,cur=[];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const letters=w=>[...w].length===2&&w.endsWith("ं")?[w]:[...w];   // "अं" is one box
+// Sounds are made in code, so they work offline. iPad only allows sound after a touch,
+// so the audio is switched on at the first touch anywhere.
+function audio(){try{if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C()}if(ac.state!=="running")ac.resume();return ac}catch(e){return null}}
+function unlock(){const a=audio();if(!a)return;try{const b=a.createBuffer(1,1,22050),src=a.createBufferSource();src.buffer=b;src.connect(a.destination);src.start(0)}catch(e){}}
+["pointerdown","touchend","click"].forEach(t=>addEventListener(t,unlock,{capture:true,passive:true}));
+function tone(f,at,dur,type="triangle",vol=.2){const a=audio();if(!a)return;const t=a.currentTime+at,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.05)}
+const SND={
+  pop(){tone(880,0,.06,"sine",.06)},
+  oops(){tone(260,0,.18,"sine",.12);tone(200,.15,.22,"sine",.1)},
+  found(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.35,"triangle",.22));[1568,2093,2637].forEach((f,i)=>tone(f,.4+i*.07,.25,"sine",.07))},
+  win(){[[523,0],[523,.15],[523,.3],[659,.45],[784,.75],[659,1.05],[784,1.2],[1047,1.4]].forEach(([f,t],i)=>tone(f,t,i==7?.9:.25,"square",.08));[1047,1319,1568,2093].forEach((f,i)=>tone(f,1.4+i*.05,.9,"triangle",.1))}
+};
+// Speaks in Hindi when the device has a Hindi voice (iPad and most phones do).
+let hiVoice=null;
+function pickVoice(){try{const v=speechSynthesis.getVoices();hiVoice=v.find(x=>/^hi[-_]?/i.test(x.lang))||null}catch(e){}}
+try{pickVoice();speechSynthesis.addEventListener?.("voiceschanged",pickVoice)}catch(e){}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="hi-IN";if(hiVoice)u.voice=hiVoice;u.rate=.75;u.pitch=1.1;speechSynthesis.speak(u)}catch(e){}}
+const sayItem=([w,,sub])=>say(s.level<2?`${w}, ${sub}`:w);
+
+function make(level){
+  const {n,k}=LV[level];
+  for(let tries=0;tries<200;tries++){
+    const pick=shuffle(BANK[level]).slice(0,k),g=Array(n*n).fill(""),place=[];
+    let ok=true;
+    for(const [w] of pick){
+      const L=letters(w);let done=false;
+      for(let a=0;a<100&&!done;a++){
+        const dir=Math.random()<.5?[0,1]:[1,0];
+        const r=Math.random()*(n-(dir[0]?L.length-1:0))|0,c=Math.random()*(n-(dir[1]?L.length-1:0))|0;
+        const cells=L.map((_,i)=>(r+dir[0]*i)*n+c+dir[1]*i);
+        if(cells.every((x,i)=>!g[x]||(level===2&&g[x]===L[i]))){cells.forEach((x,i)=>g[x]=L[i]);place.push(cells);done=true}
+      }
+      if(!done){ok=false;break}
+    }
+    if(!ok)continue;
+    // Fill the empty boxes. On letter levels the letters to find appear only once.
+    const want=pick.map(p=>p[0]);
+    const fill=level===2?CONS.filter(x=>"ङञणष".indexOf(x)<0):BANK[level].map(x=>x[0]).filter(x=>!want.includes(x));
+    for(let i=0;i<g.length;i++)if(!g[i])g[i]=fill[Math.random()*fill.length|0];
+    return{level,n,grid:g,words:pick,place,found:[]};
+  }
+}
+function draw(){
+  $("help").textContent=HELP[s.level];
+  $("grid").style.gridTemplateColumns=`repeat(${s.n},minmax(0,1fr))`;
+  const col={};s.found.forEach((wi,j)=>s.place[wi].forEach(x=>col[x]="f"+(j%6)));
+  $("grid").innerHTML=s.grid.map((L,i)=>`<div class="cell ${col[i]||""}" data-i="${i}">${L}</div>`).join("");
+  $("words").innerHTML=s.words.map(([w,p,sub],i)=>`<button class="word ${s.found.includes(i)?"done":""}" data-i="${i}" aria-label="${w} ${sub}${s.found.includes(i)?", found":""}"><span class="pic" aria-hidden="true">${p}</span><span class="txt"><b>${w}</b><span class="sub">${sub}</span></span><span class="tick"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>`).join("");
+  document.querySelectorAll(".lv").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.l===s.level));
+}
+function line(a,b){
+  const n=s.n,ar=a/n|0,ac2=a%n,br=b/n|0,bc=b%n;
+  if(ar!==br&&ac2!==bc)return null;
+  const step=ar===br?Math.sign(bc-ac2):Math.sign(br-ar)*n,len=Math.max(Math.abs(br-ar),Math.abs(bc-ac2))+1;
+  return Array.from({length:len},(_,i)=>a+step*i);
+}
+function mark(cells){document.querySelectorAll(".cell.sel").forEach(c=>c.classList.remove("sel"));cells.forEach(i=>$("grid").children[i].classList.add("sel"))}
+function check(cells){
+  const key=cells.join(","),rev=cells.slice().reverse().join(",");
+  const wi=s.place.findIndex((p,i)=>!s.found.includes(i)&&(p.join(",")===key||p.join(",")===rev));
+  mark([]);
+  if(wi<0){if(cells.length>1){$("cheer").textContent="फिर से कोशिश करो! Try again!";SND.oops()}return false}
+  s.found.push(wi);draw();
+  const all=s.found.length===s.words.length,item=s.words[wi];
+  all?SND.win():SND.found();
+  setTimeout(()=>all?say(item[0]+"! शाबाश! सब मिल गए!"):sayItem(item),all?2300:550);
+  if(all){$("cheer").textContent="सब मिल गए! You found them all!";party(60)}
+  else{$("cheer").textContent=CHEERS[Math.random()*CHEERS.length|0];party(25)}
+  return true;
+}
+// Letter levels: a wrong tap says which letter it was, so the child still learns from it.
+function wrong(i){
+  const c=$("grid").children[i];c.classList.remove("bad");void c.offsetWidth;c.classList.add("bad");
+  setTimeout(()=>c.classList.remove("bad"),400);
+  SND.oops();$("cheer").textContent=`यह "${s.grid[i]}" है`;say(s.grid[i]);
+}
+function party(n){const box=$("party"),cols=["#ff5a4e","#ff7a2f","#2fbf71","#ffd23f","#b06cff"];box.innerHTML=Array.from({length:n},(_,i)=>`<i style="left:${Math.random()*100}%;background:${cols[i%5]};animation-delay:${Math.random()*.5}s"></i>`).join("");setTimeout(()=>box.innerHTML="",2500)}
+const cellAt=(x,y)=>{const el=document.elementFromPoint(x,y)?.closest?.(".cell");return el?+el.dataset.i:null};
+
+// Letters: tap them. Words: slide a finger across, or tap the first letter then the last.
+let down=null,moved=false;
+$("board").addEventListener("pointerdown",e=>{
+  const i=cellAt(e.clientX,e.clientY);if(i==null)return;
+  e.preventDefault();
+  if(s.level<2){
+    if(s.found.some(wi=>s.place[wi][0]===i))return;
+    if(!check([i]))wrong(i);
+    return;
+  }
+  $("board").setPointerCapture?.(e.pointerId);
+  down=i;moved=false;
+  SND.pop();
+  if(start!=null&&start!==i){const l=line(start,i);if(l){cur=l;mark(l);return}}
+  cur=[i];mark(cur);
+});
+$("board").addEventListener("pointermove",e=>{
+  if(down==null)return;
+  const i=cellAt(e.clientX,e.clientY);if(i==null)return;
+  const from=start!=null&&cur[0]===start?start:down;
+  const l=line(from,i);if(l&&l.join()!==cur.join()){cur=l;mark(l);SND.pop();if(i!==down)moved=true}
+});
+function up(){
+  if(down==null)return;
+  const tapped=!moved;down=null;
+  if(cur.length>1){check(cur);start=null;cur=[];return}
+  if(tapped){
+    if(start===cur[0]){start=null;mark([])}
+    else{start=cur[0];mark(cur);$("cheer").textContent="अब आखिरी अक्षर! Now tap the last letter!"}
+  }
+}
+$("board").addEventListener("pointerup",up);
+$("board").addEventListener("pointercancel",()=>{down=null;start=null;cur=[];mark([])});
+
+$("words").addEventListener("click",e=>{const b=e.target.closest(".word");if(b)sayItem(s.words[+b.dataset.i])});
+$("hint").addEventListener("click",()=>{
+  const wi=s.words.findIndex((_,i)=>!s.found.includes(i));if(wi<0)return;
+  const c=$("grid").children[s.place[wi][0]];c.classList.remove("hint");void c.offsetWidth;c.classList.add("hint");
+  $("cheer").textContent=s.level<2?`"${s.words[wi][0]}" यहाँ है!`:`"${s.words[wi][0]}" यहाँ से शुरू!`;say(s.words[wi][0]);
+});
+const fresh=l=>{s=make(l);start=null;cur=[];$("cheer").textContent="";draw()};
+$("new").addEventListener("click",()=>fresh(s.level));
+document.querySelectorAll(".lv").forEach(b=>b.addEventListener("click",()=>fresh(+b.dataset.l)));
+
+function boot(d){
+  s=d&&d.grid&&d.place&&d.words&&LV[d.level]?d:make(0);
+  draw();
+  window.claude?.hot?.snapshot?.(()=>s);
+}
+const h=window.claude?.hot;
+h?.ready?h.ready(boot):boot(h?.data);
+// Save the game on the device so it works offline (only on a secure web address).
+try{if("serviceWorker" in navigator&&isSecureContext)navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>
